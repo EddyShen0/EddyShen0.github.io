@@ -345,6 +345,9 @@
   .orow.miss .ph { filter: grayscale(1); opacity: .5; }
   .orow.miss .lbl { color: var(--muted); }
   .orow.miss .lbl small { color: var(--muted); }
+  .inline-sw { flex-shrink: 0; font-size: 13px; font-weight: 600; color: var(--text); text-decoration: underline; text-underline-offset: 2px; padding: 4px 0; }
+  .unavail .inline-sw { display: block; margin-top: 4px; }
+  .v-after2 .orow.miss .inline-sw { text-decoration: none; border: 1.5px solid #bdbdbd; border-radius: 999px; padding: 5px 10px; font-size: 12px; }
   .switch-box { margin: 6px 0 8px; padding: 12px 14px; background: var(--chip); border-radius: 12px; }
   .switch-box .sb-k { font-size: 12px; color: var(--muted); }
   .switch-box .sb-n { font-weight: 600; font-size: 15px; margin-top: 2px; }
@@ -822,7 +825,7 @@ function renderItem(id) {
       ${v2 && itemHere && miss.length ? `<button class="miss-hint" id="missHint">ⓘ ${esc(miss.length <= 2 ? miss.map(([, n]) => n).join(" & ") : miss.length + " options")} ${miss.length > 1 ? "are" : "is"} only at other branches · <u>See where</u></button>` : ""}
     </div>
     ${after ? `<div class="item-branch"><span>📍 Ordering from <b>${esc(shortBranch(b))}</b> · ${b.miles}</span><button id="itemChange">Change ›</button></div>` : ""}
-    ${after && !itemHere ? `<div class="unavail">ⓘ Not available at ${esc(shortBranch(b))}. Switch branch to order it.</div>${best ? switchBox(best, esc(it.n), alsoAt, "Nearest branch that has it") : ""}` : ""}
+    ${after && !itemHere ? `<div class="unavail">ⓘ Not available at ${esc(shortBranch(b))}${best ? ` · at ${esc(shortBranch(best))}, ${best.miles} · ${diffTxt(best)}<button class="inline-sw" data-switch="${best.id}">${v2 ? "Order from" : "Switch to"} ${esc(shortBranch(best))} ›</button>` : ""}</div>` : ""}
     ${it.popular ? `<div style="margin-top:22px"><div style="padding:0 16px 10px;font-size:18px;font-weight:600">Most popular</div>
       <div class="hscroll pop-cards">${it.popular.map(([t, s], i) => `<button class="pc" data-preset="${i}"><div style="flex:1"><div class="t">${t}</div><div class="s">${esc(s)}</div></div><span class="radio"></span></button>`).join("")}</div></div>` : ""}
     ${it.groups.map((g, gi) => `
@@ -833,14 +836,14 @@ function renderItem(id) {
           if (!hasOpt(b, g, n)) {
             if (!after) return "";  // Before: option silently missing
             const w = otherBranchesWith(b, x => hasOpt(x, g, n))[0];
-            return `<div class="orow miss" aria-disabled="true"><div class="ph w">${e}</div>
-              <span class="lbl">${esc(n)}<small>Not at this branch · at ${esc(shortBranch(w))}, ${w.miles}</small></span></div>`;
+            return `<div class="orow miss"><div class="ph w">${e}</div>
+              <span class="lbl">${esc(n)}<small>Not at this branch · at ${esc(shortBranch(w))}, ${w.miles}</small></span>
+              <button class="inline-sw" data-switch="${w.id}" aria-label="${v2 ? "Order from" : "Switch to"} ${esc(shortBranch(w))} for ${esc(n)}">${v2 ? "Order from" : "Switch to"} ${esc(shortBranch(w))} ›</button></div>`;
           }
           const tag = g.type === "add" ? "div" : "button";
           return `<${tag} class="orow" data-g="${gi}" data-o="${oi}"><div class="ph w">${e}</div>
             <span class="lbl">${esc(n)}${p ? `<small>+${money(p)}</small>` : ""}</span><span class="ctl"></span></${tag}>`;
         }).join("")}</div>
-        ${after && itemHere ? groupSwitchBox(g) : ""}
       </section>`).join("")}
     <section class="group-sec">
       <div class="qty-row"><h2>Quantity</h2>
